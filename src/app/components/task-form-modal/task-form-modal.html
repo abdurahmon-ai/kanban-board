@@ -1,0 +1,90 @@
+<div class="overlay" (click)="closed.emit()">
+  <section
+    class="dialog"
+    role="dialog"
+    aria-modal="true"
+    [attr.aria-label]="isEditing() ? 'Редактирование задачи' : 'Новая задача'"
+    (click)="$event.stopPropagation()"
+  >
+    <header class="dialog__header">
+      <div>
+        <p class="eyebrow">{{ isEditing() ? 'Редактирование' : 'Новая задача' }}</p>
+        <h2>{{ isEditing() ? 'Изменить задачу' : 'Добавить задачу' }}</h2>
+      </div>
+      <button type="button" class="icon-btn" aria-label="Закрыть" (click)="closed.emit()">
+        &#10005;
+      </button>
+    </header>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+      <label class="field">
+        <span class="field__label">Название</span>
+        <input
+          #titleInput
+          type="text"
+          formControlName="title"
+          placeholder="Например, сверстать страницу проекта"
+          maxlength="80"
+          autocomplete="off"
+          [class.input--error]="showError('title')"
+        />
+        @if (showError('title')) {
+          <span class="field__error">
+            @if (form.controls.title.hasError('required') || form.controls.title.hasError('blank')) {
+              Укажите название задачи
+            } @else if (form.controls.title.hasError('minlength')) {
+              Минимум 3 символа
+            } @else if (form.controls.title.hasError('maxlength')) {
+              Не больше 80 символов
+            }
+          </span>
+        }
+      </label>
+
+      <label class="field">
+        <span class="field__label">Описание <span class="field__hint">необязательно</span></span>
+        <textarea
+          formControlName="description"
+          rows="3"
+          placeholder="Что нужно сделать?"
+          maxlength="500"
+          [class.input--error]="showError('description')"
+        ></textarea>
+        @if (showError('description')) {
+          <span class="field__error">Не больше 500 символов</span>
+        }
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span class="field__label">Приоритет</span>
+          <select formControlName="priority">
+            @for (priority of priorityOrder; track priority) {
+              <option [value]="priority">{{ priorityLabels[priority] }}</option>
+            }
+          </select>
+        </label>
+        <label class="field">
+          <span class="field__label">Статус</span>
+          <select formControlName="status">
+            @for (status of statusOrder; track status) {
+              <option [value]="status">{{ statusLabels[status] }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span class="field__label">Срок выполнения <span class="field__hint">необязательно</span></span>
+        <input type="date" formControlName="dueDate" />
+      </label>
+
+      <footer class="dialog__footer">
+        <button type="button" class="ghost-btn" (click)="closed.emit()">Отмена</button>
+        <button type="submit" class="primary-btn" [disabled]="form.invalid">
+          {{ isEditing() ? 'Сохранить изменения' : 'Создать задачу' }}
+        </button>
+      </footer>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,70 @@
+<article
+  class="card"
+  draggable="true"
+  (dragstart)="onDragStart($event)"
+  [class.card--done]="task().status === 'done'"
+>
+  <div class="card__top">
+    <span class="badge badge--{{ task().priority }}">{{ priorityLabels[task().priority] }}</span>
+    <div class="card__actions">
+      <button
+        type="button"
+        class="icon-btn"
+        title="Редактировать"
+        aria-label="Редактировать задачу"
+        (click)="editTask.emit(task())"
+      >
+        &#9998;
+      </button>
+      <button
+        type="button"
+        class="icon-btn icon-btn--danger"
+        title="Удалить"
+        aria-label="Удалить задачу"
+        (click)="deleteTask.emit(task())"
+      >
+        &#10005;
+      </button>
+    </div>
+  </div>
+
+  <h3 class="card__title">
+    <a [routerLink]="['/task', task().id]">{{ task().title }}</a>
+  </h3>
+
+  @if (task().description) {
+    <p class="card__description">{{ task().description }}</p>
+  }
+
+  <div class="card__meta">
+    @if (task().dueDate) {
+      <span class="due" [class.due--overdue]="isOverdue()">
+        {{ isOverdue() ? 'Просрочено:' : 'Срок:' }} {{ formatDate(task().dueDate) }}
+      </span>
+    }
+    <span title="Дата создания">Создана {{ formatDate(task().createdAt) }}</span>
+  </div>
+
+  <div class="card__move">
+    @if (prevStatus(); as prev) {
+      <button
+        type="button"
+        class="move-btn"
+        [title]="'Переместить в «' + statusLabels[prev] + '»'"
+        (click)="moveTask.emit({ id: task().id, status: prev })"
+      >
+        &#8592; {{ statusLabels[prev] }}
+      </button>
+    }
+    @if (nextStatus(); as next) {
+      <button
+        type="button"
+        class="move-btn move-btn--forward"
+        [title]="'Переместить в «' + statusLabels[next] + '»'"
+        (click)="moveTask.emit({ id: task().id, status: next })"
+      >
+        {{ statusLabels[next] }} &#8594;
+      </button>
+    }
+  </div>
+</article>

@@ -1,0 +1,133 @@
+<section class="board-page">
+  <div class="hero">
+    <div>
+      <p class="eyebrow">Учебный проект · Angular</p>
+      <h1>Канбан-доска задач</h1>
+      <p class="subtitle">
+        Создавайте задачи, перетаскивайте их между колонками и следите за прогрессом. Всё
+        хранится локально в браузере.
+      </p>
+    </div>
+    <div class="stats">
+      <div class="stat-card">
+        <span class="stat-value">{{ stats().total }}</span>
+        <span class="stat-label">всего задач</span>
+      </div>
+      <div class="stat-card">
+        <span class="stat-value">{{ stats().inProgress }}</span>
+        <span class="stat-label">в работе</span>
+      </div>
+      <div class="stat-card stat-card--accent">
+        <span class="stat-value">{{ stats().progress }}%</span>
+        <span class="stat-label">прогресс</span>
+      </div>
+    </div>
+  </div>
+
+  <div
+    class="progress"
+    role="progressbar"
+    aria-label="Прогресс выполнения задач"
+    aria-valuemin="0"
+    aria-valuemax="100"
+    [attr.aria-valuenow]="stats().progress"
+  >
+    <div class="progress__bar" [style.width.%]="stats().progress"></div>
+  </div>
+
+  <div class="toolbar">
+    <label class="search">
+      <span class="search__icon" aria-hidden="true">&#9906;</span>
+      <input
+        type="search"
+        placeholder="Поиск по названию или описанию"
+        aria-label="Поиск задач"
+        [value]="query()"
+        (input)="onSearch($event)"
+      />
+    </label>
+
+    <div class="filters" role="group" aria-label="Фильтр по приоритету">
+      <button
+        type="button"
+        class="chip"
+        [class.chip--active]="priorityFilter() === 'all'"
+        (click)="setPriority('all')"
+      >
+        Все
+      </button>
+      @for (priority of priorityOrder; track priority) {
+        <button
+          type="button"
+          class="chip"
+          [class.chip--active]="priorityFilter() === priority"
+          (click)="setPriority(priority)"
+        >
+          {{ priorityLabels[priority] }}
+        </button>
+      }
+    </div>
+
+    @if (filtersActive()) {
+      <button type="button" class="link-btn" (click)="resetFilters()">Сбросить</button>
+    }
+
+    <button type="button" class="primary-btn" (click)="openCreate('todo')">
+      + Новая задача
+    </button>
+  </div>
+
+  <div class="board">
+    @for (column of columns(); track column.status) {
+      <section
+        class="column"
+        [class.column--drag]="dragOverStatus() === column.status"
+        (dragover)="onDragOver($event, column.status)"
+        (dragleave)="onDragLeave(column.status)"
+        (drop)="onDrop($event, column.status)"
+      >
+        <header class="column__header">
+          <div class="column__title">
+            <span class="status-dot status-dot--{{ column.status }}"></span>
+            <h2>{{ column.label }}</h2>
+            <span class="counter">{{ column.tasks.length }}</span>
+          </div>
+          <button
+            type="button"
+            class="icon-btn"
+            [attr.aria-label]="'Добавить задачу в колонку ' + column.label"
+            title="Добавить задачу"
+            (click)="openCreate(column.status)"
+          >
+            +
+          </button>
+        </header>
+        <p class="column__hint">{{ column.hint }}</p>
+
+        <div class="column__cards">
+          @for (task of column.tasks; track task.id) {
+            <app-task-card
+              [task]="task"
+              (editTask)="openEdit($event)"
+              (deleteTask)="deleteTask($event)"
+              (moveTask)="moveTask($event)"
+            />
+          } @empty {
+            <p class="empty">
+              {{ filtersActive() ? 'Ничего не найдено' : 'Пока нет задач' }}
+            </p>
+          }
+        </div>
+      </section>
+    }
+  </div>
+</section>
+
+@if (modalOpen()) {
+  <app-task-form-modal
+    [task]="editingTask()"
+    [defaultStatus]="defaultStatus()"
+    (saved)="saveTask($event)"
+    (closed)="closeModal()"
+  />
+}

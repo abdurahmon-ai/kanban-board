@@ -1,0 +1,74 @@
+<section class="detail-page">
+  <a class="back-link" routerLink="/">&#8592; Ко всем задачам</a>
+
+  @if (task(); as item) {
+    <article class="detail-card">
+      <header class="detail-card__header">
+        <div>
+          <p class="eyebrow">Задача · {{ statusLabels[item.status] }}</p>
+          <h1>{{ item.title }}</h1>
+        </div>
+        <span class="badge badge--{{ item.priority }}">{{ priorityLabels[item.priority] }}</span>
+      </header>
+
+      <p class="detail-card__description">
+        {{ item.description || 'Описание не добавлено.' }}
+      </p>
+
+      <dl class="meta-grid">
+        <div>
+          <dt>Статус</dt>
+          <dd>{{ statusLabels[item.status] }}</dd>
+        </div>
+        <div>
+          <dt>Приоритет</dt>
+          <dd>{{ priorityLabels[item.priority] }}</dd>
+        </div>
+        <div>
+          <dt>Срок</dt>
+          <dd>{{ item.dueDate ? formatDate(item.dueDate) : 'Не указан' }}</dd>
+        </div>
+        <div>
+          <dt>Создана</dt>
+          <dd>{{ formatDate(item.createdAt) }}</dd>
+        </div>
+        <div>
+          <dt>Обновлена</dt>
+          <dd>{{ formatDate(item.updatedAt) }}</dd>
+        </div>
+      </dl>
+
+      <div class="status-switcher" role="group" aria-label="Изменить статус задачи">
+        @for (status of statusOrder; track status) {
+          <button
+            type="button"
+            class="chip"
+            [class.chip--active]="item.status === status"
+            (click)="setStatus(status)"
+          >
+            {{ statusLabels[status] }}
+          </button>
+        }
+      </div>
+
+      <footer class="detail-card__footer">
+        <button type="button" class="primary-btn" (click)="openEdit()">Редактировать</button>
+        <button type="button" class="danger-btn" (click)="remove()">Удалить</button>
+      </footer>
+    </article>
+  } @else {
+    <div class="empty">
+      <h1>Задача не найдена</h1>
+      <p>Возможно, её удалили или ссылка устарела.</p>
+      <a class="primary-btn" routerLink="/">Вернуться на доску</a>
+    </div>
+  }
+</section>
+
+@if (modalOpen()) {
+  <app-task-form-modal
+    [task]="task()"
+    (saved)="save($event)"
+    (closed)="closeModal()"
+  />
+}

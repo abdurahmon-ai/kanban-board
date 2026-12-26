@@ -1,0 +1,24 @@
+<div class="app-shell">
+  <header class="app-bar">
+    <a class="brand" routerLink="/">
+      <span class="brand__mark" aria-hidden="true">K</span>
+      <span class="brand__text">
+        <strong>Kanban Board</strong>
+        <span>учебный проект на Angular</span>
+      </span>
+    </a>
+    <nav class="app-nav" aria-label="Основная навигация">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">
+        Доска
+      </a>
+    </nav>
+  </header>
+
+  <main class="app-main">
+    <router-outlet />
+  </main>
+
+  <footer class="app-footer">
+    Сделано на Angular · данные хранятся в вашем браузере (localStorage)
+  </footer>
+</div>
